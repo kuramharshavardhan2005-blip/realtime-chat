@@ -1,3 +1,21 @@
+# Reviewer readiness — 29 November 2026
+
+## Secret audit
+
+Reviewed the baseline through commit `67c481c`: two reachable commits, 59 tracked/historical paths and 60 distinct Git blobs. The staged README and verification updates were checked separately before publication. Only `.env.example` is tracked; its MongoDB URI points to localhost without credentials. No real database credentials, private keys or recognized provider tokens were found. Password/token literals in tests are disposable fixtures, and production session tokens are generated at runtime. No credential removal or rotation was required. Ignore rules were checked for `.env` variants, runtime backups, archives, dependencies and build output.
+
+## Fresh-clone check
+
+A separate clone of public commit `67c481c` completed `npm install` (148 packages added, zero reported vulnerabilities), copied `.env.example` to `.env` unchanged, and started successfully with `npm run dev`. The API health endpoint and frontend both returned HTTP 200. To protect the existing local app and its data, the development process used overrides for `PORT=4114`, `VITE_DEV_PORT=5192`, matching `CLIENT_ORIGIN` values, and an isolated `relay_reviewer_demo` database on the already-running local MongoDB server; these overrides were not committed.
+
+On Node 24.14.1 and npm 11.11.0, `npm test` passed all **74 tests (47 client + 27 server)** and `npm run build` succeeded with Vite 7.3.8. This verifies a fresh project checkout on the existing macOS development machine. It does not verify a fresh operating-system installation, Windows setup or cloud deployment.
+
+## Reviewer media
+
+Captured the sign-in screen, a conversation with replies/reactions, public-room member settings, and a poll with live votes from three synthetic accounts in the isolated fresh clone. All four images are 1280×720. `docs/screenshots/demo.gif` is a 16.5-second, five-frame walkthrough of these real UI states, including poll creation. Reloading retained the messages and all three votes. No real user messages, credentials or microphone recordings appear in these assets. README local media links were checked and all resolve.
+
+---
+
 # Chat refinements verification — 29 November 2026
 
 ## Automated checks

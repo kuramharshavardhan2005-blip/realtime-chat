@@ -14,3 +14,8 @@ docs/superpowers/
 docs/screenshots/*
 !docs/screenshots/upgrade-*.jpg
 !docs/screenshots/refinements-*.jpg
+!docs/screenshots/login.jpg
+!docs/screenshots/chat.jpg
+!docs/screenshots/rooms.jpg
+!docs/screenshots/poll.jpg
+!docs/screenshots/demo.gif

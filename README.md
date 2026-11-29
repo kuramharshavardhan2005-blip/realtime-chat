@@ -2,21 +2,67 @@
 
 A local chat application built with **React, Node.js, Socket.IO, and MongoDB**. Join public rooms as a guest, or create an account for personal chats and room administration. The interface uses ice-blue navigation with cobalt actions.
 
+**Demo:** [Animated walkthrough](docs/screenshots/demo.gif). Run the app locally using the steps below.
+
+| Sign in | Chat window |
+| --- | --- |
+| ![Relay sign-in screen](docs/screenshots/login.jpg) | ![Relay chat with timestamped messages](docs/screenshots/chat.jpg) |
+
+| Public rooms and members | Group poll |
+| --- | --- |
+| ![Public room settings and member selection](docs/screenshots/rooms.jpg) | ![A poll inside a Relay conversation](docs/screenshots/poll.jpg) |
+
+Screenshots and the walkthrough use synthetic demo accounts.
+
 ## Run locally
 
-Requirements: Node.js **22.12+**, npm, and a running MongoDB server.
+Requirements: Git, Node.js **22.12+**, npm, and a running MongoDB server. Use one terminal in the project root; `npm run dev` starts both the API and frontend.
 
 ```bash
 git clone https://github.com/santhosh23-source/realtime-chat.git
 cd realtime-chat
 npm install
+```
+
+Create local settings once. On macOS/Linux:
+
+```bash
 cp .env.example .env
+```
+
+On Windows Command Prompt, use `copy .env.example .env` instead. Keep an existing `.env` when upgrading. Only `.env.example` belongs in Git; put private connection details in your local `.env`.
+
+Start MongoDB **before** starting the app. If you already have MongoDB running at `127.0.0.1:27017`, reuse it. Otherwise, with Docker Desktop running and port 27017 free:
+
+```bash
+docker compose up -d
+docker compose exec mongodb mongosh --quiet --eval "db.adminCommand({ ping: 1 })"
+```
+
+Continue when the database check prints `ok: 1`; on its first launch, it may take a few seconds. To use another MongoDB instance, set `MONGODB_URI` in `.env`.
+
+```bash
 npm run dev
 ```
 
-Open **http://localhost:5178**. The API runs on **http://127.0.0.1:4100**; MongoDB stores data in `relay_chat`. Keep an existing `.env` when upgrading. To try two people, use separate browsers or a normal and private window. Tabs sharing an origin share the saved session. Both people must connect to the same server; localhost works only on the computer running Relay.
+Open **http://localhost:5178**. The API runs on **http://127.0.0.1:4100**; MongoDB stores data in `relay_chat`. Keep the terminal open while using the app. If ports 4100 or 5178 are already in use, stop the earlier app instance before starting another.
 
-Optional local MongoDB, when port 27017 is free: `docker compose up -d`. Alternatively set `MONGODB_URI` to an existing instance. Keep credentials out of source control.
+To try two people, use separate browsers or a normal and private window. Tabs sharing an origin share the saved session. Both people must connect to the same server; separate laptops running their own localhost copies have separate databases.
+
+Stop the app with **Ctrl+C**. If you started MongoDB with Docker, `docker compose stop` stops it while retaining messages. On later launches, start MongoDB and run `npm run dev` again; installation and settings copying are one-time steps.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Client[React client] <-->|HTTP| API[Express API]
+    Client <-->|Events| Sockets[Socket.IO]
+    API --> Services[Shared chat services]
+    Sockets --> Services
+    Services --> Database[(MongoDB)]
+```
+
+REST routes live in `server/src/api/`; room joins, presence, typing and message events live in `server/src/sockets/`. Both use `server/src/services/` for authentication and chat rules. Messages are stored in MongoDB before acknowledgement and broadcast. The app currently runs as one Node process; scaling across nodes requires shared Socket.IO, presence and coordination infrastructure, as described below.
 
 ## Features
 
