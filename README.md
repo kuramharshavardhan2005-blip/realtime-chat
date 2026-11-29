@@ -7,7 +7,7 @@ A local chat application built with **React, Node.js, Socket.IO, and MongoDB**. 
 Requirements: Node.js **22.12+**, npm, and a running MongoDB server.
 
 ```bash
-git clone https://github.com/paidadharshitha/realtime-chat.git
+git clone https://github.com/santhosh23-source/realtime-chat.git
 cd realtime-chat
 npm install
 cp .env.example .env
