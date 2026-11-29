@@ -19,7 +19,7 @@ Screenshots and the walkthrough use synthetic demo accounts.
 Requirements: Git, Node.js **22.12+**, npm, and a running MongoDB server. Use one terminal in the project root; `npm run dev` starts both the API and frontend.
 
 ```bash
-git clone https://github.com/santhosh23-source/realtime-chat.git
+git clone https://github.com/kuramharshavardhan2005-blip/realtime-chat.git
 cd realtime-chat
 npm install
 ```
